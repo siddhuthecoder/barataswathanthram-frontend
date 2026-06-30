@@ -5,6 +5,7 @@ import { FiDownload, FiEdit3, FiShare2, FiTrash2 } from 'react-icons/fi'
 import { useNews } from '../../hooks/useNews'
 import { deleteNews, updateNews } from '../../services/newsService'
 import { formatDate } from '../../utils/formatDate'
+import { downloadFile } from '../../utils/download'
 import ShareModal from '../../components/common/ShareModal'
 
 export default function ManageNews() {
@@ -73,8 +74,16 @@ export default function ManageNews() {
                     <div className="flex flex-wrap gap-2">
                       <Link className="icon-btn" to={`/news/${item._id}`} title="View article"><FiDownload /></Link>
                       <button className="icon-btn" onClick={() => handleEdit(item)} type="button" title="Edit"><FiEdit3 /></button>
-                      {item.pdfUrl && <a className="icon-btn" href={item.pdfUrl} download title="Download PDF"><FiDownload /></a>}
-                      {item.pngUrl && <a className="icon-btn" href={item.pngUrl} download title="Download PNG"><FiDownload /></a>}
+                      {item.pdfUrl && (
+                        <button className="icon-btn" onClick={() => downloadFile(item.pdfUrl, `${item.title}.pdf`)} type="button" title="Download PDF">
+                          <FiDownload />
+                        </button>
+                      )}
+                      {item.pngUrl && (
+                        <button className="icon-btn" onClick={() => downloadFile(item.pngUrl, `${item.title}.png`)} type="button" title="Download PNG">
+                          <FiDownload />
+                        </button>
+                      )}
                       {(item.pngUrl || item.pdfUrl) && (
                         <button className="icon-btn" onClick={() => setSharingItem(item)} type="button" title="Share">
                           <FiShare2 />

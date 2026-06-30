@@ -6,6 +6,7 @@ import NewsForm from '../../components/admin/NewsForm'
 import ShareModal from '../../components/common/ShareModal'
 import { createNews } from '../../services/newsService'
 import { useNews } from '../../hooks/useNews'
+import { downloadFile } from '../../utils/download'
 
 export default function AddNews() {
   const { loadNews } = useNews()
@@ -88,14 +89,14 @@ export default function AddNews() {
               <FiShare2 /> Share Article
             </button>
             {published.pdfUrl && (
-              <a className="btn-primary" href={published.pdfUrl} download>
+              <button className="btn-primary" onClick={() => downloadFile(published.pdfUrl, `${published.title}.pdf`)}>
                 <FiDownload /> Download PDF
-              </a>
+              </button>
             )}
             {published.pngUrl && (
-              <a className="btn-secondary" href={published.pngUrl} download>
+              <button className="btn-secondary" onClick={() => downloadFile(published.pngUrl, `${published.title}.png`)}>
                 <FiDownload /> Download PNG
-              </a>
+              </button>
             )}
           </div>
         </div>

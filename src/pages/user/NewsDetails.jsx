@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { FiArrowLeft, FiDownload, FiShare2 } from 'react-icons/fi'
 import { fetchNewsById } from '../../services/newsService'
 import { formatDate } from '../../utils/formatDate'
+import { downloadFile } from '../../utils/download'
 import ShareModal from '../../components/common/ShareModal'
 
 export default function NewsDetails() {
@@ -40,14 +41,14 @@ export default function NewsDetails() {
       <div className="prose prose-lg mt-8 max-w-none" dangerouslySetInnerHTML={{ __html: article.content }} />
       <div className="mt-8 flex flex-wrap gap-3">
         {article.pdfUrl && (
-          <a className="btn-primary" href={article.pdfUrl} download>
+          <button className="btn-primary" onClick={() => downloadFile(article.pdfUrl, `${article.title}.pdf`)}>
             <FiDownload /> Download PDF
-          </a>
+          </button>
         )}
         {article.pngUrl && (
-          <a className="btn-gold" href={article.pngUrl} download>
+          <button className="btn-gold" onClick={() => downloadFile(article.pngUrl, `${article.title}.png`)}>
             <FiDownload /> Download PNG
-          </a>
+          </button>
         )}
         {(article.pngUrl || article.pdfUrl) && (
           <button className="btn-secondary" onClick={() => setSharing(true)}>
