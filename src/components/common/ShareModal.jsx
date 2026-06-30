@@ -19,17 +19,20 @@ export default function ShareModal({ news, onClose }) {
       const fileName = shareType === 'png' ? 'article.png' : 'article.pdf'
       const mimeType = shareType === 'png' ? 'image/png' : 'application/pdf'
 
+      // Apps like WhatsApp use a single caption slot for image/file shares and
+      // silently drop a separate `url` field, so the link must live inside `text`.
+      const shareText = `${news.description}\n\n${newsUrl}`
+
       const shareData = {
         title: news.title,
-        text: news.description,
-        url: newsUrl,
+        text: shareText,
       }
 
       if (fileUrl && typeof navigator.canShare === 'function') {
         try {
           const blob = await fetch(fileUrl).then((r) => r.blob())
           const file = new File([blob], fileName, { type: mimeType })
-          if (navigator.canShare({ files: [file] })) {
+          if (navigator.canShare({ files: [file], title: news.title, text: shareText })) {
             shareData.files = [file]
           }
         } catch {
