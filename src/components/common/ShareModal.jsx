@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { FiShare2, FiX } from 'react-icons/fi'
 import toast from 'react-hot-toast'
+import { resolveUrl } from '../../utils/download'
 
 export default function ShareModal({ news, onClose }) {
   const hasPng = Boolean(news.pngUrl)
@@ -30,7 +31,7 @@ export default function ShareModal({ news, onClose }) {
 
       if (fileUrl && typeof navigator.canShare === 'function') {
         try {
-          const blob = await fetch(fileUrl).then((r) => r.blob())
+          const blob = await fetch(resolveUrl(fileUrl, fileName)).then((r) => r.blob())
           const file = new File([blob], fileName, { type: mimeType })
           if (navigator.canShare({ files: [file], title: news.title, text: shareText })) {
             shareData.files = [file]

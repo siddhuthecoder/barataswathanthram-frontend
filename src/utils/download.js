@@ -1,14 +1,24 @@
-// Cross-origin <a download> is ignored by browsers — the file just opens in a
-// new tab instead of downloading. Fetching it as a blob and downloading via a
-// blob URL works regardless of origin.
+import { API_URL } from './constants'
+
+// Cloudinary raw resources (PDFs) don't expose CORS headers, so browser
+// fetch() is blocked cross-origin. Route them through our own server which
+// fetches server-side and streams back with proper headers.
+const resolveUrl = (url, filename) => {
+  if (url && url.includes('res.cloudinary.com')) {
+    return `${API_URL}/download?url=${encodeURIComponent(url)}&filename=${encodeURIComponent(filename || '')}`
+  }
+  return url
+}
+
 export const downloadFile = async (url, filename) => {
   try {
-    const response = await fetch(url)
+    const fetchUrl = resolveUrl(url, filename)
+    const response = await fetch(fetchUrl)
     const blob = await response.blob()
     const blobUrl = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = blobUrl
-    link.download = filename
+    link.download = filename || 'download'
     document.body.appendChild(link)
     link.click()
     link.remove()
@@ -17,3 +27,5 @@ export const downloadFile = async (url, filename) => {
     window.open(url, '_blank')
   }
 }
+
+export { resolveUrl }
