@@ -47,11 +47,21 @@ function pairHtml(url1, url2, maxH = 280) {
 }
 
 /**
- * Parses the HTML content into block-level elements and weaves image tags at
- * evenly-spaced positions. Placement (left / right / center / pair) is
- * randomised on each load.
+ * Weaves image tags into the article HTML using a string-slice approach.
  *
- * Uses CSS float — standard document flow, so no image can ever overlap text.
+ * WHY NOT DOMParser: doc.body.children only returns Element nodes, so text
+ * nodes sitting between inline elements (e.g. "<b>bold</b> plain <em>em</em>")
+ * are silently dropped.  The string-slice approach keeps 100 % of the original
+ * HTML intact and simply finds paragraph boundaries as character offsets.
+ *
+ * HOW IT WORKS:
+ *  1. Scan the raw HTML for closing block tags (</p>, </div>, </h2> …).
+ *  2. Pick one offset per image, spread evenly through the document.
+ *  3. Slice the original HTML and insert <img> elements at those offsets.
+ *     Images are inserted AFTER a closing tag so the float is active when the
+ *     *next* paragraph starts — that paragraph's text wraps around the image.
+ *  4. For content with no block structure (single-line inline HTML, plain text)
+ *     images are appended below so nothing is lost.
  */
 function distributeImages(htmlContent, images) {
   if (!images || images.length === 0) return htmlContent || ''
@@ -61,7 +71,7 @@ function distributeImages(htmlContent, images) {
 
   const content = (htmlContent || '').trim()
 
-  // No text at all — stack images centred
+  // No text at all — show images in pairs or centred
   if (!content) {
     let html = ''
     for (let i = 0; i < imgs.length;) {
@@ -71,72 +81,75 @@ function distributeImages(htmlContent, images) {
     return html
   }
 
-  // Parse into block-level elements
-  const parser = new DOMParser()
-  const doc = parser.parseFromString(content, 'text/html')
-  const blocks = Array.from(doc.body.children)
+  // Locate every closing block tag in the HTML string.
+  // The character offset is positioned AFTER the `>` so that the image is
+  // inserted between two paragraphs, not inside one.
+  const closeTagRe = /<\/(?:p|div|h[1-6]|li|blockquote|ul|ol)>/gi
+  const insertPoints = []
+  let m
+  while ((m = closeTagRe.exec(content)) !== null) {
+    insertPoints.push(m.index + m[0].length)
+  }
 
-  // No block elements (plain-text content without <p> tags) — append images below
-  if (!blocks.length) {
-    let html = `<p style="margin-bottom:1.2rem">${content}</p>`
-    imgs.forEach(url => { html += floatImg(url, 'center') })
+  // No block structure — plain text or all-inline content.
+  // Preserve every character; append images below.
+  if (!insertPoints.length) {
+    let html = content
+    let lastSide = ''
+    imgs.forEach(url => {
+      const r = Math.random()
+      const side = r < 0.18 ? 'center'
+        : lastSide === 'left' ? 'right'
+        : lastSide === 'right' ? 'left'
+        : r < 0.6 ? 'left' : 'right'
+      html += floatImg(url, side)
+      lastSide = side
+    })
     return html + '<div style="clear:both"></div>'
   }
 
-  // Build a placement plan for every image
-  const plan = []   // { type: 'left'|'right'|'center'|'pair', idx }
+  // Exclude the last insert point so there is always at least one paragraph
+  // AFTER the last image for the float to wrap against.
+  const pts = insertPoints.length > 1 ? insertPoints.slice(0, -1) : insertPoints
+
+  // Assign each image an insert point; build an ordered list of insertions.
   let lastSide = ''
+  const insertions = []
   let i = 0
   while (i < imgs.length) {
     const r = Math.random()
-    if (i + 1 < imgs.length && r < 0.22) {
-      plan.push({ type: 'pair', idx: i }); i += 2
-    } else if (r < 0.18) {
-      plan.push({ type: 'center', idx: i }); lastSide = 'center'; i++
+    const j = insertions.length   // number of decisions made so far
+
+    // ~20 % chance of a side-by-side pair when a next image is available
+    if (i + 1 < imgs.length && r < 0.20) {
+      const ptIdx = Math.min(Math.floor(((j + 1) / (imgs.length + 1)) * pts.length), pts.length - 1)
+      insertions.push({ pos: pts[ptIdx], imgHtml: pairHtml(imgs[i], imgs[i + 1]) })
+      lastSide = 'pair'
+      i += 2
     } else {
-      const side =
-        lastSide === 'left' || lastSide === 'pair' ? 'right'
+      const side = r < 0.18 ? 'center'
+        : lastSide === 'left' || lastSide === 'pair' ? 'right'
         : lastSide === 'right' ? 'left'
         : r < 0.6 ? 'left' : 'right'
-      plan.push({ type: side, idx: i }); lastSide = side; i++
+      const ptIdx = Math.min(Math.floor(((j + 1) / (imgs.length + 1)) * pts.length), pts.length - 1)
+      insertions.push({ pos: pts[ptIdx], imgHtml: floatImg(imgs[i], side) })
+      lastSide = side
+      i++
     }
   }
 
-  // Calculate which block index each image should be inserted AFTER.
-  // Uses fraction of total blocks so images spread evenly regardless of
-  // article length. Guarantees indices are strictly increasing.
-  const n = blocks.length
-  const insertAfter = plan.map((_, j) =>
-    Math.max(0, Math.floor(((j + 1) / (plan.length + 1)) * n) - 1)
-  )
-  for (let k = 1; k < insertAfter.length; k++) {
-    if (insertAfter[k] <= insertAfter[k - 1])
-      insertAfter[k] = Math.min(insertAfter[k - 1] + 1, n - 1)
-  }
+  // Sort by position so we slice left-to-right
+  insertions.sort((a, b) => a.pos - b.pos)
 
-  let html = ''
-  let planIdx = 0
-
-  blocks.forEach((el, bi) => {
-    html += el.outerHTML
-    // Insert all images whose threshold has been reached at this block
-    while (planIdx < insertAfter.length && bi >= insertAfter[planIdx]) {
-      const p = plan[planIdx++]
-      html += p.type === 'pair'
-        ? pairHtml(imgs[p.idx], imgs[p.idx + 1])
-        : floatImg(imgs[p.idx], p.type)
-    }
+  // Build the final string
+  let result = ''
+  let cursor = 0
+  insertions.forEach(({ pos, imgHtml }) => {
+    result += content.slice(cursor, pos) + imgHtml
+    cursor = pos
   })
-
-  // Images whose insertAfter point ended up past the last block
-  while (planIdx < plan.length) {
-    const p = plan[planIdx++]
-    html += p.type === 'pair'
-      ? pairHtml(imgs[p.idx], imgs[p.idx + 1])
-      : floatImg(imgs[p.idx], 'center')
-  }
-
-  return html + '<div style="clear:both"></div>'
+  result += content.slice(cursor) + '<div style="clear:both"></div>'
+  return result
 }
 
 // ─── component ──────────────────────────────────────────────────────────────
