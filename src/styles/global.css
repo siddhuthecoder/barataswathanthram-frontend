@@ -179,63 +179,77 @@ body {
   overflow: hidden;
 }
 
-/* ── Newspaper-style distributed article images ─────────────────────────── */
-.article-img {
-  max-height: 320px;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  margin-bottom: 12px;
+/* ── User reading view ──────────────────────────────────────────────────── */
+
+/* Article body typography — replaces Tailwind prose so floats are not
+   accidentally overridden by prose's image reset rules. */
+.article-body {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.1rem;
+  line-height: 1.85;
+  color: #1e293b;
 }
 
-.article-img-left {
-  float: left;
-  max-width: 45%;
-  margin-right: 20px;
-  margin-top: 4px;
-  display: block;
+.article-body p {
+  margin-bottom: 1.2rem;
 }
 
-.article-img-right {
-  float: right;
-  max-width: 45%;
-  margin-left: 20px;
-  margin-top: 4px;
-  display: block;
+.article-body h1,
+.article-body h2,
+.article-body h3,
+.article-body h4 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  color: #0b1f3a;
+  margin: 1.6rem 0 0.7rem;
+  line-height: 1.25;
 }
 
-.article-img-center {
-  display: block;
-  max-width: 75%;
-  margin: 16px auto;
-  clear: both;
+.article-body h2 { font-size: 1.4rem; }
+.article-body h3 { font-size: 1.2rem; }
+
+.article-body ul,
+.article-body ol {
+  padding-left: 1.5rem;
+  margin-bottom: 1.2rem;
 }
 
+.article-body li { margin-bottom: 0.4rem; }
+.article-body strong { font-weight: 700; }
+.article-body em { font-style: italic; }
+
+.article-body blockquote {
+  border-left: 4px solid #d4af37;
+  padding: 0.25rem 0 0.25rem 1rem;
+  margin: 1.4rem 0;
+  font-style: italic;
+  color: #475569;
+}
+
+/* Floated article images — float/max-width set via inline styles so they are
+   immune to Tailwind prose overrides. This class exists only to allow the
+   mobile breakpoint to collapse floats using !important. */
+.article-img-float {
+  border-radius: 2px;
+}
+
+/* Side-by-side image pair */
 .article-img-pair {
   clear: both;
   display: flex;
   gap: 12px;
-  margin: 16px 0;
+  margin: 20px 0;
   justify-content: center;
   align-items: flex-start;
 }
 
-.article-img-pair img {
-  max-width: 48%;
-  max-height: 300px;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  display: block;
-}
-
+/* On narrow screens collapse floats to stacked full-width images */
 @media (max-width: 640px) {
-  .article-img-left,
-  .article-img-right {
-    float: none;
-    max-width: 100%;
-    margin: 12px 0;
-    display: block;
+  .article-img-float {
+    float: none !important;
+    max-width: 100% !important;
+    margin: 14px auto !important;
+    display: block !important;
   }
 
   .article-img-pair {
@@ -244,6 +258,6 @@ body {
   }
 
   .article-img-pair img {
-    max-width: 100%;
+    max-width: 100% !important;
   }
 }
