@@ -74,17 +74,12 @@ export default function ManageNews() {
                     <div className="flex flex-wrap gap-2">
                       <Link className="icon-btn" to={`/news/${item._id}`} title="View article"><FiDownload /></Link>
                       <button className="icon-btn" onClick={() => handleEdit(item)} type="button" title="Edit"><FiEdit3 /></button>
-                      {item.pdfUrl && (
-                        <button className="icon-btn" onClick={() => downloadFile(item.pdfUrl, `${item.title}.pdf`)} type="button" title="Download PDF">
-                          <FiDownload />
-                        </button>
-                      )}
                       {item.pngUrl && (
                         <button className="icon-btn" onClick={() => downloadFile(item.pngUrl, `${item.title}.png`)} type="button" title="Download PNG">
                           <FiDownload />
                         </button>
                       )}
-                      {(item.pngUrl || item.pdfUrl) && (
+                      {item.pngUrl && (
                         <button className="icon-btn" onClick={() => setSharingItem(item)} type="button" title="Share">
                           <FiShare2 />
                         </button>

@@ -40,17 +40,12 @@ export default function NewsDetails() {
       </div>
       <div className="prose prose-lg mt-8 max-w-none" dangerouslySetInnerHTML={{ __html: article.content }} />
       <div className="mt-8 flex flex-wrap gap-3">
-        {article.pdfUrl && (
-          <button className="btn-primary" onClick={() => downloadFile(article.pdfUrl, `${article.title}.pdf`)}>
-            <FiDownload /> Download PDF
-          </button>
-        )}
         {article.pngUrl && (
           <button className="btn-gold" onClick={() => downloadFile(article.pngUrl, `${article.title}.png`)}>
             <FiDownload /> Download PNG
           </button>
         )}
-        {(article.pngUrl || article.pdfUrl) && (
+        {article.pngUrl && (
           <button className="btn-secondary" onClick={() => setSharing(true)}>
             <FiShare2 /> Share
           </button>

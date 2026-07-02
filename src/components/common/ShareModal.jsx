@@ -5,9 +5,8 @@ import { resolveUrl } from '../../utils/download'
 
 export default function ShareModal({ news, onClose }) {
   const hasPng = Boolean(news.pngUrl)
-  const hasPdf = Boolean(news.pdfUrl)
-  const hasFiles = hasPng || hasPdf
-  const [shareType, setShareType] = useState(hasPng ? 'png' : 'pdf')
+  const hasFiles = hasPng
+  const [shareType, setShareType] = useState('png')
   const [sharing, setSharing] = useState(false)
 
   const newsUrl = `${window.location.origin}/news/${news._id}`
@@ -16,9 +15,9 @@ export default function ShareModal({ news, onClose }) {
   const handleShare = async () => {
     setSharing(true)
     try {
-      const fileUrl = shareType === 'png' ? news.pngUrl : news.pdfUrl
-      const fileName = shareType === 'png' ? 'article.png' : 'article.pdf'
-      const mimeType = shareType === 'png' ? 'image/png' : 'application/pdf'
+      const fileUrl = news.pngUrl
+      const fileName = 'article.png'
+      const mimeType = 'image/png'
 
       // Apps like WhatsApp use a single caption slot for image/file shares and
       // silently drop a separate `url` field, so the link must live inside `text`.
@@ -83,42 +82,8 @@ export default function ShareModal({ news, onClose }) {
 
           {!hasFiles && (
             <p className="mt-3 rounded bg-amber-50 px-3 py-2 text-xs text-amber-700">
-              PDF and image are still being generated. The article link is ready to share now.
+              Image is still being generated. The article link is ready to share now.
             </p>
-          )}
-
-          {hasFiles && (
-            <div className="mt-5">
-              <p className="label">Share as</p>
-              <div className="mt-1 flex gap-5">
-                {hasPng && (
-                  <label className="flex cursor-pointer items-center gap-2">
-                    <input
-                      type="radio"
-                      name="shareType"
-                      value="png"
-                      checked={shareType === 'png'}
-                      onChange={() => setShareType('png')}
-                      className="accent-[#D4AF37]"
-                    />
-                    <span className="text-sm font-semibold text-[#0B1F3A]">Image (PNG)</span>
-                  </label>
-                )}
-                {hasPdf && (
-                  <label className="flex cursor-pointer items-center gap-2">
-                    <input
-                      type="radio"
-                      name="shareType"
-                      value="pdf"
-                      checked={shareType === 'pdf'}
-                      onChange={() => setShareType('pdf')}
-                      className="accent-[#D4AF37]"
-                    />
-                    <span className="text-sm font-semibold text-[#0B1F3A]">PDF</span>
-                  </label>
-                )}
-              </div>
-            </div>
           )}
 
           <div className="mt-5">

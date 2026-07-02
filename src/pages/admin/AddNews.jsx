@@ -88,11 +88,6 @@ export default function AddNews() {
             <button onClick={() => setSharing(true)} className="btn-gold">
               <FiShare2 /> Share Article
             </button>
-            {published.pdfUrl && (
-              <button className="btn-primary" onClick={() => downloadFile(published.pdfUrl, `${published.title}.pdf`)}>
-                <FiDownload /> Download PDF
-              </button>
-            )}
             {published.pngUrl && (
               <button className="btn-secondary" onClick={() => downloadFile(published.pngUrl, `${published.title}.png`)}>
                 <FiDownload /> Download PNG
