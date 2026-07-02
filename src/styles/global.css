@@ -178,3 +178,72 @@ body {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* ── Newspaper-style distributed article images ─────────────────────────── */
+.article-img {
+  max-height: 320px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  margin-bottom: 12px;
+}
+
+.article-img-left {
+  float: left;
+  max-width: 45%;
+  margin-right: 20px;
+  margin-top: 4px;
+  display: block;
+}
+
+.article-img-right {
+  float: right;
+  max-width: 45%;
+  margin-left: 20px;
+  margin-top: 4px;
+  display: block;
+}
+
+.article-img-center {
+  display: block;
+  max-width: 75%;
+  margin: 16px auto;
+  clear: both;
+}
+
+.article-img-pair {
+  clear: both;
+  display: flex;
+  gap: 12px;
+  margin: 16px 0;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.article-img-pair img {
+  max-width: 48%;
+  max-height: 300px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+@media (max-width: 640px) {
+  .article-img-left,
+  .article-img-right {
+    float: none;
+    max-width: 100%;
+    margin: 12px 0;
+    display: block;
+  }
+
+  .article-img-pair {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .article-img-pair img {
+    max-width: 100%;
+  }
+}
