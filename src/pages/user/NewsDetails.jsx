@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { FiArrowLeft, FiDownload, FiShare2 } from 'react-icons/fi'
-import { fetchNewsById } from '../../services/newsService'
+import { fetchNewsById, recordView } from '../../services/newsService'
 import { downloadFile } from '../../utils/download'
 import ShareModal from '../../components/common/ShareModal'
 import ArticleContent from '../../components/common/ArticleContent'
@@ -19,6 +19,13 @@ export default function NewsDetails() {
       const data = await fetchNewsById(id)
       setArticle(data)
       setLoading(false)
+
+      // Count one view per article per browser session
+      const key = `bs_viewed_${id}`
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, '1')
+        recordView(id).catch(() => {})
+      }
     }
     load()
   }, [id])

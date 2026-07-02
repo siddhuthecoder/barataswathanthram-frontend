@@ -28,3 +28,13 @@ export const deleteNews = async (id) => {
   const { data } = await api.delete(`/news/${id}`)
   return data
 }
+
+export const recordView = async (id) => {
+  const { data } = await api.post(`/news/${id}/view`)
+  return data
+}
+
+export const fetchMostRead = async (limit = 5) => {
+  const { data } = await api.get('/news/most-read', { params: { limit } })
+  return data
+}

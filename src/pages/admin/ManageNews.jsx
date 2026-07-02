@@ -50,25 +50,27 @@ export default function ManageNews() {
         </Link>
       </div>
       <div className="overflow-x-auto bg-white shadow-sm">
-        <table className="w-full min-w-[820px] text-left text-sm">
+        <table className="w-full min-w-[900px] text-left text-sm">
           <thead className="bg-[#0B1F3A] text-white">
             <tr>
               <th className="p-4">Title</th>
               <th className="p-4">Category</th>
               <th className="p-4">Status</th>
+              <th className="p-4">Views</th>
               <th className="p-4">Date</th>
               <th className="p-4">Actions</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
-              <tr><td className="p-4" colSpan="5">Loading...</td></tr>
+              <tr><td className="p-4" colSpan="6">Loading...</td></tr>
             ) : (
               news.map((item) => (
                 <tr key={item._id} className="border-b border-slate-200">
                   <td className="p-4 font-semibold text-[#0B1F3A]">{item.title}</td>
                   <td className="p-4">{item.category}</td>
                   <td className="p-4 capitalize">{item.status}</td>
+                  <td className="p-4 font-mono text-[#0B1F3A]">{(item.views ?? 0).toLocaleString()}</td>
                   <td className="p-4">{formatDate(item.createdAt)}</td>
                   <td className="p-4">
                     <div className="flex flex-wrap gap-2">

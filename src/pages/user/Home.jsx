@@ -1,14 +1,17 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import CategoryCard from '../../components/user/CategoryCard'
 import NewsCard from '../../components/user/NewsCard'
 import { useNews } from '../../hooks/useNews'
+import { fetchMostRead } from '../../services/newsService'
 import { CATEGORIES } from '../../utils/constants'
 
 export default function Home() {
   const { news, loadNews, loading } = useNews()
+  const [mostRead, setMostRead] = useState([])
 
   useEffect(() => {
     loadNews({ status: 'published' })
+    fetchMostRead(5).then(setMostRead).catch(() => {})
   }, [loadNews])
 
   const categoryCounts = useMemo(
@@ -23,7 +26,6 @@ export default function Home() {
   const lead = news[0]
   const latest = news.slice(1, 7)
   const more = news.slice(7, 13)
-  const trending = news.slice(0, 4)
 
   return (
     <section>
@@ -74,7 +76,7 @@ export default function Home() {
                 <h2 className="font-serif text-base font-black tracking-wide text-[#FD5001]">Most Read</h2>
               </div>
               <div className="px-4">
-                {trending.map((article, i) => (
+                {mostRead.map((article, i) => (
                   <div key={article._id} className="flex items-start gap-3.5 border-b border-slate-100 py-4 last:border-b-0">
                     <span className="font-serif text-2xl font-black leading-none text-[#FD5001]">
                       {String(i + 1).padStart(2, '0')}
