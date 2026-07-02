@@ -1,5 +1,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap');
 
+/* Classify Tailwind v4 internal utility variables so the design-sync token
+   classifier doesn't surface them as untyped design tokens. */
+:root {
+  --tw-border-style: solid; /* @kind other */
+  --tw-outline-style: solid; /* @kind other */
+  --tw-space-y-reverse: 0; /* @kind other */
+  --ease-out: cubic-bezier(0, 0, 0.2, 1); /* @kind other */
+  --default-transition-duration: 150ms; /* @kind other */
+  --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); /* @kind other */
+}
+
 * {
   box-sizing: border-box;
 }
