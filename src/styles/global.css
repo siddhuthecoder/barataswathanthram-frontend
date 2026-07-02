@@ -179,85 +179,134 @@ body {
   overflow: hidden;
 }
 
-/* ── User reading view ──────────────────────────────────────────────────── */
+/* ── Article Content Layout ─────────────────────────────────────────────── */
+/* Mirrors the newspaper PNG content section (imageService.js) exactly:     */
+/* same font sizes, spacing, colours, and image placement rules.            */
+/* Used by ArticleContent.jsx — the single reusable content component.      */
 
-/* Article body typography — replaces Tailwind prose so floats are not
-   accidentally overridden by prose's image reset rules. */
-.article-body {
+.acl-dateline {
+  background: #f8f4e8;
+  border-bottom: 2px solid #D4AF37;
+  padding: 5px 40px;
+  font-size: 12px;
+  color: #555;
+  text-align: center;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 1.1rem;
-  line-height: 1.85;
-  color: #1e293b;
 }
 
-.article-body p {
-  margin-bottom: 1.2rem;
+.acl-main {
+  padding: 20px 40px;
 }
 
-.article-body h1,
-.article-body h2,
-.article-body h3,
-.article-body h4 {
-  font-family: Georgia, 'Times New Roman', serif;
+/* Category label — matches .meta in imageService.js */
+.acl-meta {
+  color: #D4AF37;
   font-weight: 700;
-  color: #0b1f3a;
-  margin: 1.6rem 0 0.7rem;
-  line-height: 1.25;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+  font-family: Georgia, 'Times New Roman', serif;
 }
 
-.article-body h2 { font-size: 1.4rem; }
-.article-body h3 { font-size: 1.2rem; }
-
-.article-body ul,
-.article-body ol {
-  padding-left: 1.5rem;
-  margin-bottom: 1.2rem;
+/* Article title — matches h2.title in imageService.js */
+.acl-title {
+  color: #0B1F3A;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 28px;
+  line-height: 1.15;
+  font-weight: bold;
+  margin: 0 0 16px;
 }
 
-.article-body li { margin-bottom: 0.4rem; }
-.article-body strong { font-weight: 700; }
-.article-body em { font-style: italic; }
-
-.article-body blockquote {
-  border-left: 4px solid #d4af37;
-  padding: 0.25rem 0 0.25rem 1rem;
-  margin: 1.4rem 0;
-  font-style: italic;
-  color: #475569;
+/* Body text — matches .content in imageService.js */
+.acl-content {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #111827;
+  overflow: hidden; /* BFC: container grows to enclose floated images */
 }
 
-/* Floated article images — float/max-width set via inline styles so they are
-   immune to Tailwind prose overrides. This class exists only to allow the
-   mobile breakpoint to collapse floats using !important. */
-.article-img-float {
-  border-radius: 2px;
+/* Paragraphs from <p> tags and Chrome contentEditable <div> lines */
+.acl-content p,
+.acl-content div {
+  margin: 0 0 14px;
+  text-align: justify;
 }
 
-/* Side-by-side image pair */
-.article-img-pair {
+/* Image pair div overrides the generic div rule above */
+.acl-content .acl-img-pair {
   clear: both;
   display: flex;
   gap: 12px;
-  margin: 20px 0;
+  margin: 18px 0;
   justify-content: center;
   align-items: flex-start;
+  text-align: initial;
 }
 
-/* On narrow screens collapse floats to stacked full-width images */
+/* Headings inside body text */
+.acl-content h1,
+.acl-content h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0B1F3A;
+  margin: 16px 0 8px;
+  line-height: 1.3;
+  text-align: initial;
+}
+
+.acl-content h3,
+.acl-content h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0B1F3A;
+  margin: 12px 0 6px;
+  text-align: initial;
+}
+
+.acl-content ul,
+.acl-content ol {
+  padding-left: 1.4rem;
+  margin: 0 0 14px;
+}
+
+.acl-content li { margin-bottom: 4px; }
+.acl-content strong { font-weight: 700; }
+.acl-content em { font-style: italic; }
+
+.acl-content blockquote {
+  border-left: 3px solid #D4AF37;
+  padding: 2px 0 2px 12px;
+  margin: 14px 0;
+  font-style: italic;
+  color: #555;
+}
+
+/* Floated images — float/max-width set via inline styles so specificity
+   cannot be accidentally overridden. This class is only for the mobile
+   breakpoint !important collapse. */
+.acl-img-float { border-radius: 2px; }
+
+/* Narrow screens: collapse all floats to stacked full-width images */
 @media (max-width: 640px) {
-  .article-img-float {
+  .acl-dateline { padding: 5px 16px; }
+  .acl-main { padding: 16px 20px; }
+
+  .acl-img-float {
     float: none !important;
     max-width: 100% !important;
     margin: 14px auto !important;
     display: block !important;
   }
 
-  .article-img-pair {
+  .acl-content .acl-img-pair {
     flex-direction: column;
     align-items: center;
   }
 
-  .article-img-pair img {
+  .acl-content .acl-img-pair img {
     max-width: 100% !important;
   }
 }
