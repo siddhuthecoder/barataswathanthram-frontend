@@ -48,57 +48,79 @@ function pairHtml(url1, url2, maxH = 280) {
 
 /**
  * Parses the HTML content into block-level elements and weaves image tags at
- * even intervals. Placement (left / right / center / pair) is randomised each
- * time so every page load looks slightly different.
+ * evenly-spaced positions. Placement (left / right / center / pair) is
+ * randomised on each load.
  *
- * Uses standard CSS document flow (float) — no absolute positioning, so no
- * image can ever overlap another image or any text.
+ * Uses CSS float — standard document flow, so no image can ever overlap text.
  */
 function distributeImages(htmlContent, images) {
-  if (!images || images.length === 0) return htmlContent
+  if (!images || images.length === 0) return htmlContent || ''
 
   const imgs = shuffleArr(images.filter(Boolean))
-  if (!imgs.length) return htmlContent
+  if (!imgs.length) return htmlContent || ''
 
+  const content = (htmlContent || '').trim()
+
+  // No text at all — stack images centred
+  if (!content) {
+    let html = ''
+    for (let i = 0; i < imgs.length;) {
+      if (i + 1 < imgs.length) { html += pairHtml(imgs[i], imgs[i + 1]); i += 2 }
+      else { html += floatImg(imgs[i], 'center'); i++ }
+    }
+    return html
+  }
+
+  // Parse into block-level elements
   const parser = new DOMParser()
-  const doc = parser.parseFromString(htmlContent, 'text/html')
+  const doc = parser.parseFromString(content, 'text/html')
   const blocks = Array.from(doc.body.children)
-  if (!blocks.length) return htmlContent
 
-  // Pre-compute a placement for every image so the pattern is coherent
-  const plan = []   // { type: 'left'|'right'|'center'|'pair', idx: number }
+  // No block elements (plain-text content without <p> tags) — append images below
+  if (!blocks.length) {
+    let html = `<p style="margin-bottom:1.2rem">${content}</p>`
+    imgs.forEach(url => { html += floatImg(url, 'center') })
+    return html + '<div style="clear:both"></div>'
+  }
+
+  // Build a placement plan for every image
+  const plan = []   // { type: 'left'|'right'|'center'|'pair', idx }
   let lastSide = ''
   let i = 0
   while (i < imgs.length) {
     const r = Math.random()
     if (i + 1 < imgs.length && r < 0.22) {
-      plan.push({ type: 'pair', idx: i })
-      i += 2
+      plan.push({ type: 'pair', idx: i }); i += 2
     } else if (r < 0.18) {
-      plan.push({ type: 'center', idx: i })
-      lastSide = 'center'
-      i++
+      plan.push({ type: 'center', idx: i }); lastSide = 'center'; i++
     } else {
       const side =
         lastSide === 'left' || lastSide === 'pair' ? 'right'
         : lastSide === 'right' ? 'left'
         : r < 0.6 ? 'left' : 'right'
-      plan.push({ type: side, idx: i })
-      lastSide = side
-      i++
+      plan.push({ type: side, idx: i }); lastSide = side; i++
     }
   }
 
-  // Spread insertions evenly — skip the very first block so the title area
-  // always has breathing room before the first image appears.
-  const step = Math.max(1, Math.floor((blocks.length - 1) / (plan.length + 1)))
+  // Calculate which block index each image should be inserted AFTER.
+  // Uses fraction of total blocks so images spread evenly regardless of
+  // article length. Guarantees indices are strictly increasing.
+  const n = blocks.length
+  const insertAfter = plan.map((_, j) =>
+    Math.max(0, Math.floor(((j + 1) / (plan.length + 1)) * n) - 1)
+  )
+  for (let k = 1; k < insertAfter.length; k++) {
+    if (insertAfter[k] <= insertAfter[k - 1])
+      insertAfter[k] = Math.min(insertAfter[k - 1] + 1, n - 1)
+  }
 
   let html = ''
   let planIdx = 0
 
   blocks.forEach((el, bi) => {
     html += el.outerHTML
-    if (planIdx < plan.length && bi >= 1 && bi >= step * (planIdx + 1) - 1) {
+    // Insert all images whose threshold has been reached at this block
+    while (planIdx < insertAfter.length && bi >= insertAfter[planIdx]) {
       const p = plan[planIdx++]
       html += p.type === 'pair'
         ? pairHtml(imgs[p.idx], imgs[p.idx + 1])
@@ -106,7 +128,7 @@ function distributeImages(htmlContent, images) {
     }
   })
 
-  // Any images not yet placed go at the end (centered, no float)
+  // Images whose insertAfter point ended up past the last block
   while (planIdx < plan.length) {
     const p = plan[planIdx++]
     html += p.type === 'pair'
