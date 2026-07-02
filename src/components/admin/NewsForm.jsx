@@ -3,6 +3,10 @@ import toast from 'react-hot-toast'
 import { FiEye, FiSend } from 'react-icons/fi'
 import { CATEGORIES } from '../../utils/constants'
 
+// Must match server/models/News.js maxlength values
+const TITLE_MAX = 180
+const DESC_MAX  = 400
+
 const emptyForm = {
   title: '',
   category: CATEGORIES[0],
@@ -69,6 +73,19 @@ export default function NewsForm({ initialData, onSubmit, loading }) {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+
+    const titleLen = form.title.trim().length
+    const descLen  = form.description.trim().length
+
+    if (titleLen > TITLE_MAX) {
+      toast.error(`Title is too long (${titleLen}/${TITLE_MAX} characters). Please shorten it.`)
+      return
+    }
+    if (descLen > DESC_MAX) {
+      toast.error(`Short description is too long (${descLen}/${DESC_MAX} characters). Please shorten it.`)
+      return
+    }
+
     const plainContent = (form.content || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim()
     if (!plainContent) {
       toast.error('Full content is required')
@@ -89,10 +106,13 @@ export default function NewsForm({ initialData, onSubmit, loading }) {
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
       <form onSubmit={handleSubmit} className="space-y-5 bg-white p-5 shadow-sm">
         <div className="grid gap-4 md:grid-cols-2">
-          <label className="block">
-            <span className="label">Title</span>
-            <input required name="title" value={form.title} onChange={handleChange} className="input" />
-          </label>
+          <div>
+            <label className="block">
+              <span className="label">Title</span>
+              <input required name="title" value={form.title} onChange={handleChange} className="input" />
+            </label>
+            <CharCount current={form.title.trim().length} max={TITLE_MAX} />
+          </div>
           <label className="block">
             <span className="label">Category</span>
             <select required name="category" value={form.category} onChange={handleChange} className="input">
@@ -102,10 +122,13 @@ export default function NewsForm({ initialData, onSubmit, loading }) {
             </select>
           </label>
         </div>
-        <label className="block">
-          <span className="label">Short description</span>
-          <textarea required name="description" value={form.description} onChange={handleChange} className="input min-h-24" />
-        </label>
+        <div>
+          <label className="block">
+            <span className="label">Short description</span>
+            <textarea required name="description" value={form.description} onChange={handleChange} className="input min-h-24" />
+          </label>
+          <CharCount current={form.description.trim().length} max={DESC_MAX} />
+        </div>
         <label className="block">
           <span className="label">Full content</span>
           <RichTextEditor
