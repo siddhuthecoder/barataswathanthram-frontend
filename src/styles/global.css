@@ -180,70 +180,95 @@ body {
 }
 
 /* ── Article Content Layout ─────────────────────────────────────────────── */
-/* Mirrors the newspaper PNG content section (imageService.js) exactly:     */
-/* same font sizes, spacing, colours, and image placement rules.            */
-/* Used by ArticleContent.jsx — the single reusable content component.      */
-
-.acl-dateline {
-  background: #f8f4e8;
-  border-bottom: 2px solid #D4AF37;
-  padding: 5px 40px;
-  font-size: 12px;
-  color: #555;
-  text-align: center;
-  font-family: Georgia, 'Times New Roman', serif;
-}
+/* Used by ArticleContent.jsx — the single reusable reading component.      */
+/* Layout order: Category → Title → Date → Gold rule → Image gallery → Body */
 
 .acl-main {
   padding: 20px 40px;
 }
 
-/* Category label — matches .meta in imageService.js */
+/* 1. Category label */
 .acl-meta {
   color: #D4AF37;
   font-weight: 700;
   text-transform: uppercase;
   font-size: 12px;
   letter-spacing: 1.5px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   font-family: Georgia, 'Times New Roman', serif;
 }
 
-/* Article title — matches h2.title in imageService.js */
+/* 2. Article title */
 .acl-title {
   color: #0B1F3A;
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 28px;
   line-height: 1.15;
   font-weight: bold;
-  margin: 0 0 16px;
+  margin: 0 0 8px;
 }
 
-/* Body text — matches .content in imageService.js */
+/* 3. Publication date */
+.acl-date {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 12px;
+  color: #555;
+  margin: 0 0 14px;
+}
+
+/* Gold rule */
+.acl-rule {
+  height: 2px;
+  background: #D4AF37;
+  margin: 0 0 20px;
+}
+
+/* ── Image gallery ─────────────────────────────────────────────────────── */
+
+/* Single image: centred, full available width */
+.acl-gallery {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin: 0 0 24px;
+}
+
+/* 2+ images: two equal columns */
+.acl-gallery--multi {
+  grid-template-columns: 1fr 1fr;
+}
+
+.acl-gallery__img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 350px;   /* prevents tall portrait images dominating the page */
+  object-fit: contain; /* preserves aspect ratio — never cropped or stretched */
+  margin: 0 auto;      /* centres within its grid cell */
+  border-radius: 2px;
+}
+
+/* Odd last image in a 2-col layout spans both columns so it is centred */
+.acl-gallery--multi .acl-gallery__img:last-child:nth-child(odd) {
+  grid-column: span 2;
+  max-height: 300px;
+}
+
+/* ── Article body ─────────────────────────────────────────────────────── */
+
 .acl-content {
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 13px;
   line-height: 1.75;
   color: #111827;
-  overflow: hidden; /* BFC: container grows to enclose floated images */
 }
 
-/* Paragraphs from <p> tags and Chrome contentEditable <div> lines */
+/* <p> tags and Chrome contentEditable <div> line wrappers */
 .acl-content p,
 .acl-content div {
   margin: 0 0 14px;
   text-align: justify;
-}
-
-/* Image pair div overrides the generic div rule above */
-.acl-content .acl-img-pair {
-  clear: both;
-  display: flex;
-  gap: 12px;
-  margin: 18px 0;
-  justify-content: center;
-  align-items: flex-start;
-  text-align: initial;
 }
 
 /* Headings inside body text */
@@ -272,9 +297,9 @@ body {
   margin: 0 0 14px;
 }
 
-.acl-content li { margin-bottom: 4px; }
+.acl-content li   { margin-bottom: 4px; }
 .acl-content strong { font-weight: 700; }
-.acl-content em { font-style: italic; }
+.acl-content em   { font-style: italic; }
 
 .acl-content blockquote {
   border-left: 3px solid #D4AF37;
@@ -284,29 +309,22 @@ body {
   color: #555;
 }
 
-/* Floated images — float/max-width set via inline styles so specificity
-   cannot be accidentally overridden. This class is only for the mobile
-   breakpoint !important collapse. */
-.acl-img-float { border-radius: 2px; }
+/* ── Responsive ───────────────────────────────────────────────────────── */
 
-/* Narrow screens: collapse all floats to stacked full-width images */
 @media (max-width: 640px) {
-  .acl-dateline { padding: 5px 16px; }
   .acl-main { padding: 16px 20px; }
+  .acl-title { font-size: 22px; }
 
-  .acl-img-float {
-    float: none !important;
-    max-width: 100% !important;
-    margin: 14px auto !important;
-    display: block !important;
+  /* Collapse 2-col image grid to single column on narrow screens */
+  .acl-gallery--multi {
+    grid-template-columns: 1fr;
   }
 
-  .acl-content .acl-img-pair {
-    flex-direction: column;
-    align-items: center;
+  .acl-gallery--multi .acl-gallery__img:last-child:nth-child(odd) {
+    grid-column: span 1;
   }
 
-  .acl-content .acl-img-pair img {
-    max-width: 100% !important;
+  .acl-gallery__img {
+    max-height: 260px;
   }
 }
