@@ -7,6 +7,16 @@ import { CATEGORIES } from '../../utils/constants'
 const TITLE_MAX = 180
 const DESC_MAX  = 400
 
+function CharCount({ current, max }) {
+  const pct = current / max
+  const color = pct >= 1 ? '#b91c1c' : pct >= 0.85 ? '#d97706' : '#64748b'
+  return (
+    <p style={{ color, fontSize: '11px', textAlign: 'right', margin: '4px 0 0' }}>
+      {current} / {max}
+    </p>
+  )
+}
+
 const emptyForm = {
   title: '',
   category: CATEGORIES[0],
