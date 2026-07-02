@@ -1,4 +1,4 @@
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useNavigate } from 'react-router-dom'
 import { FiSearch } from 'react-icons/fi'
 import { CATEGORIES } from '../../utils/constants'
 
@@ -34,9 +34,10 @@ export default function Navbar() {
             <FiSearch />
           </button>
         </form>
-        <Link className="text-sm font-bold text-[#D4AF37]" to="/admin/login">
-          Admin
-        </Link>
+        {/* Admin entry point removed from the public nav per design — the
+            /admin/login route still works, it's just no longer linked here.
+            If admins need in-app discovery, consider a small link in the
+            footer instead of the main nav. */}
       </div>
     </nav>
   )
