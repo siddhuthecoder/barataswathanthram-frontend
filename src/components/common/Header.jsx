@@ -10,18 +10,17 @@ export default function Header() {
 
   return (
     <header className="bg-white">
-      <div className="mx-auto max-w-7xl px-4 pt-2 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-center gap-1 border-b border-[#002FBB] pb-1.5 text-center text-xs font-semibold text-[#002FBB] sm:flex-row sm:justify-between sm:text-left">
+      <div>
+        <div className="flex items-center justify-between border-b border-[#041F4E] pb-1 pt-1 px-4 text-xs font-semibold text-[#041F4E]">
           <span>{todayLabel}</span>
-          <span className="font-extrabold uppercase tracking-[0.2em] text-[#FD5001]">Digital Newspaper</span>
           <span>Daily Edition</span>
         </div>
-        <div className="flex justify-center py-3.5 sm:py-4">
-          <img src={masthead} alt="Bharata Swathanthram" className="h-16 w-auto sm:h-[120px]" />
+        <div className="flex justify-center py-1">
+          <img src={masthead} alt="Bharata Swathanthram" className="w-full object-contain sm:h-[120px]" />
         </div>
       </div>
-      <div className="border-t-[3px] border-[#002FBB]" />
-      <div className="mt-0.5 border-t border-[#002FBB]" />
+      <div className="border-t-[3px] border-[#041F4E]" />
+      <div className="mt-0.5 border-t border-[#041F4E]" />
     </header>
   )
 }

@@ -34,7 +34,7 @@ export default function Home() {
         <>
           <div className="mb-4 flex items-center gap-2">
             <span className="h-2.5 w-2.5 bg-[#FD5001]" />
-            <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#002FBB]">Top Story</span>
+            <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#041F4E]">Top Story</span>
             <span className="h-px flex-1 bg-slate-200" />
           </div>
           <FeaturedCardSkeleton />
@@ -43,19 +43,19 @@ export default function Home() {
         <>
           <div className="mb-4 flex items-center gap-2">
             <span className="h-2.5 w-2.5 bg-[#FD5001]" />
-            <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#002FBB]">Top Story</span>
+            <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#041F4E]">Top Story</span>
             <span className="h-px flex-1 bg-slate-200" />
           </div>
           <NewsCard article={lead} featured />
         </>
       )}
 
-      <div className="mt-12 grid gap-0 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10">
+      <div className="mt-5 grid gap-0 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-6">
         <div>
-          <div className="mb-6 border-b border-[#002FBB] py-2 [border-top:3px_solid_#002FBB]">
-            <h2 className="font-serif text-lg font-black uppercase tracking-[0.1em] text-[#002FBB]">Latest News</h2>
+          <div className="mb-3 border-b border-[#041F4E] py-1.5 [border-top:3px_solid_#041F4E]">
+            <h2 className="font-serif text-lg font-black uppercase tracking-[0.1em] text-[#041F4E]">Latest News</h2>
           </div>
-          <div className="grid gap-y-4 sm:grid-cols-2 sm:gap-x-8">
+          <div className="grid gap-3 sm:grid-cols-2">
             {loading
               ? [...Array(6)].map((_, i) => <NewsCardSkeleton key={i} />)
               : latest.map((article) => <NewsCard key={article._id} article={article} />)
@@ -64,12 +64,12 @@ export default function Home() {
 
           {(loading || more.length > 0) && (
             <>
-              <div className="mb-6 mt-12 border-b border-[#002FBB] py-2 [border-top:3px_solid_#002FBB]">
-                <h2 className="font-serif text-lg font-black uppercase tracking-[0.1em] text-[#002FBB]">
+              <div className="mb-3 mt-6 border-b border-[#041F4E] py-1.5 [border-top:3px_solid_#041F4E]">
+                <h2 className="font-serif text-lg font-black uppercase tracking-[0.1em] text-[#041F4E]">
                   More Stories
                 </h2>
               </div>
-              <div className="grid gap-y-4 sm:grid-cols-2 sm:gap-x-8">
+              <div className="grid gap-3 sm:grid-cols-2">
                 {loading
                   ? [...Array(6)].map((_, i) => <NewsCardSkeleton key={i} />)
                   : more.map((article) => <NewsCard key={article._id} article={article} />)
@@ -79,11 +79,11 @@ export default function Home() {
           )}
         </div>
 
-        <aside className="mt-10 border-t border-[#E2DDD0] pt-10 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+        <aside className="mt-6 border-t border-[#E2DDD0] pt-6 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
           <div className="lg:sticky lg:top-5">
             <div className="border border-slate-200">
               <div className="bg-[#0B1F3A] px-4 py-3.5">
-                <h2 className="font-serif text-base font-black tracking-wide text-[#FD5001]">Most Read</h2>
+                <h2 className="font-serif text-base font-black tracking-wide text-white">Most Read</h2>
               </div>
               <div className="px-4">
                 {loading
@@ -102,7 +102,7 @@ export default function Home() {
             </div>
 
             <div className="mt-6 border border-slate-200 p-4">
-              <h2 className="mb-3 font-serif text-base font-black text-[#002FBB]">Sections</h2>
+              <h2 className="mb-3 font-serif text-base font-black text-[#041F4E]">Sections</h2>
               <div className="grid gap-2">
                 {CATEGORIES.map((category) => (
                   <CategoryCard key={category} category={category} count={categoryCounts[category]} />

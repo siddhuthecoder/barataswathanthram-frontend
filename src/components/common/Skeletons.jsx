@@ -3,14 +3,13 @@ const S = ({ className = '' }) => <div className={`skeleton ${className}`} />
 /* ── NewsCard skeleton (default) ──────────────────────────────────────── */
 export function NewsCardSkeleton() {
   return (
-    <div className="news-card-shadow bg-white p-4">
-      <S className="mb-4 h-56 w-full" />
-      <S className="mb-2 h-3 w-20" />
-      <S className="mb-1 h-5 w-full" />
-      <S className="mb-3 h-5 w-4/5" />
-      <S className="mb-3 h-3 w-24" />
-      <S className="mb-1 h-4 w-full" />
-      <S className="h-4 w-3/4" />
+    <div className="news-card-shadow overflow-hidden bg-white">
+      <S className="h-52 w-full" />
+      <div className="p-4">
+        <S className="mb-2 h-5 w-full" />
+        <S className="mb-3 h-5 w-3/4" />
+        <S className="h-3 w-24" />
+      </div>
     </div>
   )
 }
@@ -18,18 +17,8 @@ export function NewsCardSkeleton() {
 /* ── Featured (lead story) skeleton ──────────────────────────────────── */
 export function FeaturedCardSkeleton() {
   return (
-    <div className="news-card-shadow grid gap-5 bg-white p-5 md:grid-cols-2">
-      <S className="h-64 w-full" />
-      <div className="flex flex-col justify-center gap-3">
-        <S className="h-3 w-20" />
-        <S className="h-7 w-full" />
-        <S className="h-7 w-5/6" />
-        <S className="h-7 w-4/6" />
-        <S className="h-3 w-24" />
-        <S className="h-4 w-full" />
-        <S className="h-4 w-full" />
-        <S className="h-4 w-3/4" />
-      </div>
+    <div className="overflow-hidden rounded-sm border border-slate-200">
+      <S className="h-64 w-full sm:h-80" />
     </div>
   )
 }
