@@ -7,6 +7,7 @@ import { deleteNews, updateNews } from '../../services/newsService'
 import { formatDate } from '../../utils/formatDate'
 import { downloadFile } from '../../utils/download'
 import ShareModal from '../../components/common/ShareModal'
+import { TableRowSkeleton } from '../../components/common/Skeletons'
 
 export default function ManageNews() {
   const { news, loadNews, loading } = useNews()
@@ -63,7 +64,7 @@ export default function ManageNews() {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td className="p-4" colSpan="6">Loading...</td></tr>
+              [...Array(5)].map((_, i) => <TableRowSkeleton key={i} cols={6} />)
             ) : (
               news.map((item) => (
                 <tr key={item._id} className="border-b border-slate-200">

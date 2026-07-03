@@ -13,7 +13,7 @@ export default function Navbar() {
 
   return (
     <nav className="border-b border-[#D4AF37]/50 bg-white">
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+      <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-2 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:px-8 lg:py-3">
         <div className="flex flex-wrap gap-3 text-sm font-semibold uppercase text-[#0B1F3A]">
           <NavLink to="/" className="hover:text-[#D4AF37]">
             Home

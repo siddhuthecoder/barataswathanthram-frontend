@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import CategoryCard from '../../components/user/CategoryCard'
 import NewsCard from '../../components/user/NewsCard'
+import { FeaturedCardSkeleton, MostReadSkeleton, NewsCardSkeleton } from '../../components/common/Skeletons'
 import { useNews } from '../../hooks/useNews'
 import { fetchMostRead } from '../../services/newsService'
 import { CATEGORIES } from '../../utils/constants'
@@ -29,9 +30,16 @@ export default function Home() {
 
   return (
     <section>
-      {loading && <p className="mb-6 text-slate-600">Loading latest news...</p>}
-
-      {lead && (
+      {loading ? (
+        <>
+          <div className="mb-4 flex items-center gap-2">
+            <span className="h-2.5 w-2.5 bg-[#FD5001]" />
+            <span className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#002FBB]">Top Story</span>
+            <span className="h-px flex-1 bg-slate-200" />
+          </div>
+          <FeaturedCardSkeleton />
+        </>
+      ) : lead && (
         <>
           <div className="mb-4 flex items-center gap-2">
             <span className="h-2.5 w-2.5 bg-[#FD5001]" />
@@ -48,12 +56,13 @@ export default function Home() {
             <h2 className="font-serif text-lg font-black uppercase tracking-[0.1em] text-[#002FBB]">Latest News</h2>
           </div>
           <div className="grid gap-y-4 sm:grid-cols-2 sm:gap-x-8">
-            {latest.map((article) => (
-              <NewsCard key={article._id} article={article} />
-            ))}
+            {loading
+              ? [...Array(6)].map((_, i) => <NewsCardSkeleton key={i} />)
+              : latest.map((article) => <NewsCard key={article._id} article={article} />)
+            }
           </div>
 
-          {more.length > 0 && (
+          {(loading || more.length > 0) && (
             <>
               <div className="mb-6 mt-12 border-b border-[#002FBB] py-2 [border-top:3px_solid_#002FBB]">
                 <h2 className="font-serif text-lg font-black uppercase tracking-[0.1em] text-[#002FBB]">
@@ -61,9 +70,10 @@ export default function Home() {
                 </h2>
               </div>
               <div className="grid gap-y-4 sm:grid-cols-2 sm:gap-x-8">
-                {more.map((article) => (
-                  <NewsCard key={article._id} article={article} />
-                ))}
+                {loading
+                  ? [...Array(6)].map((_, i) => <NewsCardSkeleton key={i} />)
+                  : more.map((article) => <NewsCard key={article._id} article={article} />)
+                }
               </div>
             </>
           )}
@@ -76,7 +86,9 @@ export default function Home() {
                 <h2 className="font-serif text-base font-black tracking-wide text-[#FD5001]">Most Read</h2>
               </div>
               <div className="px-4">
-                {mostRead.map((article, i) => (
+                {loading
+                  ? [...Array(5)].map((_, i) => <MostReadSkeleton key={i} />)
+                  : mostRead.map((article, i) => (
                   <div key={article._id} className="flex items-start gap-3.5 border-b border-slate-100 py-4 last:border-b-0">
                     <span className="font-serif text-2xl font-black leading-none text-[#FD5001]">
                       {String(i + 1).padStart(2, '0')}

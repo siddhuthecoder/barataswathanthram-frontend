@@ -5,6 +5,7 @@ import { fetchNewsById, recordView } from '../../services/newsService'
 import { downloadFile } from '../../utils/download'
 import ShareModal from '../../components/common/ShareModal'
 import ArticleContent from '../../components/common/ArticleContent'
+import { ArticleSkeleton } from '../../components/common/Skeletons'
 
 export default function NewsDetails() {
   const { id } = useParams()
@@ -30,11 +31,17 @@ export default function NewsDetails() {
     load()
   }, [id])
 
-  if (loading) return <p className="p-8 text-center text-slate-500">Loading article…</p>
+  if (loading) return (
+    <div className="mx-auto max-w-3xl pb-8 pt-0">
+      <div className="bg-white shadow-sm">
+        <ArticleSkeleton />
+      </div>
+    </div>
+  )
   if (!article) return <p className="p-8 text-center text-slate-500">Article not found.</p>
 
   return (
-    <div className="mx-auto max-w-3xl py-8">
+    <div className="mx-auto max-w-3xl pb-8 pt-0">
 
       {/* Newspaper content section — shared layout component */}
       <ArticleContent article={article} />
