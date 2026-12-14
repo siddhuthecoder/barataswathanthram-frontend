@@ -6,7 +6,6 @@ import { resolveUrl } from '../../utils/download'
 export default function ShareModal({ news, onClose }) {
   const hasPng = Boolean(news.pngUrl)
   const hasFiles = hasPng
-  const [shareType, setShareType] = useState('png')
   const [sharing, setSharing] = useState(false)
 
   const newsUrl = `${window.location.origin}/news/${news._id}`
