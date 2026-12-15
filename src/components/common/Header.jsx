@@ -1,4 +1,4 @@
-import masthead from '../../assets/logos/masthead-logo.png'
+import masthead from '../../assets/logos/masthead-logo.jpeg'
 
 export default function Header() {
   const todayLabel = new Intl.DateTimeFormat('en-IN', {

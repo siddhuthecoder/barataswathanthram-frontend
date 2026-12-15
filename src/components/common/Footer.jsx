@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import masthead from '../../assets/logos/masthead-logo.png'
+import masthead from '../../assets/logos/masthead-logo.jpeg'
 import { CATEGORIES } from '../../utils/constants'
 
 export default function Footer() {
